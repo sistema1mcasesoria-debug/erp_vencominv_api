@@ -8,6 +8,5 @@ public record LoginResponseDTO(
         String nombreCompleto,
         String username,
         Integer empresaId,
-        String rolNombre,
-        BigDecimal igvPorcentaje
+        String rolNombre
 ) {}

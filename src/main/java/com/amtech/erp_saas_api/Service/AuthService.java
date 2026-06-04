@@ -39,8 +39,7 @@ public class AuthService {
                 usuario.getNombreCompleto(),
                 usuario.getUsername(),
                 usuario.getEmpresa().getId(),
-                usuario.getRol().getNombre(),
-                usuario.getEmpresa().getIgvPorcentaje()
+                usuario.getRol().getNombre()
         );
     }
 }

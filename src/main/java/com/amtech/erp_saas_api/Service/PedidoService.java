@@ -48,6 +48,8 @@ public class PedidoService {
                 .vendedor(vendedor)
                 .embalador(embalador)
                 .estado(Pedido.EstadoPedido.PENDIENTE)
+                // 👇 1. GUARDAMOS EL IGV QUE SELECCIONÓ EL VENDEDOR EN EL FORMULARIO
+                .igvPorcentaje(request.igvPorcentaje() != null ? request.igvPorcentaje() : new java.math.BigDecimal("18.00"))
                 .build();
 
         List<PedidoDetalle> detalles = new ArrayList<>();
@@ -55,7 +57,6 @@ public class PedidoService {
             Producto producto = productoRepository.findByIdAndEmpresaId(item.productoId(), empresaId)
                     .orElseThrow(() -> new RuntimeException("Producto no encontrado: " + item.productoId()));
 
-            // Validar stock disponible (físico - reservado)
             if (producto.getStockDisponible().compareTo(item.cantidad()) < 0) {
                 throw new RuntimeException("Stock insuficiente para: " + producto.getNombre()
                         + ". Disponible: " + producto.getStockDisponible());
@@ -87,17 +88,15 @@ public class PedidoService {
 
         if (nuevoEstadoEnum == Pedido.EstadoPedido.ENTREGADO) {
             try {
-                // 🔥 1. PRIMERO liberamos la reserva directa para que el VentaService vea el stock disponible
                 for (PedidoDetalle detalle : pedido.getDetalle()) {
                     productoRepository.restarStockReservado(detalle.getProducto().getId(), detalle.getCantidad());
                 }
 
-                // 🔥 2. LUEGO registramos la venta (ahora pasará la validación de stock)
                 VentaRequestDTO ventaRequest = convertirPedidoAVentaRequest(pedido);
                 ventaService.registrarVenta(empresaId, pedido.getVendedor().getId(), ventaRequest);
 
             } catch (Exception e) {
-                e.printStackTrace(); 
+                e.printStackTrace();
                 throw new RuntimeException("Fallo al crear la factura automática: " + e.getMessage());
             }
         }
@@ -116,9 +115,6 @@ public class PedidoService {
                 .map(d -> new VentaDetalleRequestDTO(d.getProducto().getId(), d.getCantidad()))
                 .toList();
 
-        // Extraemos el IGV por defecto de la empresa para esta venta automática
-        java.math.BigDecimal igvPorcentaje = pedido.getEmpresa().getIgvPorcentaje();
-
         return new VentaRequestDTO(
                 pedido.getCliente().getId(),
                 Venta.TipoComprobante.FACTURA,
@@ -126,7 +122,8 @@ public class PedidoService {
                 null,
                 null,
                 null,
-                igvPorcentaje, // <-- EL NUEVO CAMPO AGREGADO AQUÍ
+                // 👇 2. LE PASAMOS EL IGV RECORDADO A LA VENTA AUTOMÁTICA
+                pedido.getIgvPorcentaje(),
                 detalles
         );
     }
@@ -181,12 +178,12 @@ public class PedidoService {
                 detallesDTO
         );
     }
+
     @Transactional(readOnly = true)
     public PedidoResponseDTO obtenerPorId(Integer empresaId, Integer id) {
         Pedido pedido = pedidoRepository.findByIdAndEmpresaId(id, empresaId)
                 .orElseThrow(() -> new RuntimeException("Pedido no encontrado"));
 
-        // 1. Mapeamos la lista y calculamos el subtotal multiplicando en vivo
         List<PedidoResponseDTO.DetalleDTO> detallesDTO = pedido.getDetalle().stream()
                 .map(d -> new PedidoResponseDTO.DetalleDTO(
                         d.getId(),
@@ -194,7 +191,7 @@ public class PedidoService {
                         d.getProducto().getNombre(),
                         d.getCantidad(),
                         d.getPrecioAcordado(),
-                        d.getCantidad().multiply(d.getPrecioAcordado()) 
+                        d.getCantidad().multiply(d.getPrecioAcordado())
                 )).toList();
 
         return new PedidoResponseDTO(

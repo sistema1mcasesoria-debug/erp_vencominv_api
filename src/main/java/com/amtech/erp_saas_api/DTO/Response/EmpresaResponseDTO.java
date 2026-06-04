@@ -9,6 +9,5 @@ public record EmpresaResponseDTO(
         String planSuscripcion,
         Boolean estado,
         LocalDateTime fechaRegistro,
-        String logoUrl,
-        BigDecimal igvPorcentaje
+        String logoUrl
 ) {}

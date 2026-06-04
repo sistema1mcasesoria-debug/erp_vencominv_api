@@ -56,6 +56,9 @@ public class Pedido {
     @EqualsAndHashCode.Exclude
     private List<PedidoDetalle> detalle;
 
+    @Column(name = "igv_porcentaje", nullable = false)
+    private java.math.BigDecimal igvPorcentaje;
+
     @PrePersist
     public void prePersist() {
         if (fechaPedido == null) fechaPedido = LocalDateTime.now();

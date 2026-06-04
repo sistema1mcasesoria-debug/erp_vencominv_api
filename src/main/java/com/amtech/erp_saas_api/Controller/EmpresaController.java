@@ -58,17 +58,4 @@ public class EmpresaController {
         }
         return ResponseEntity.ok(empresaService.actualizarLogo(id, archivo));
     }
-    @PatchMapping("/{id}/igv")
-    public ResponseEntity<EmpresaResponseDTO> actualizarIgv(
-            @PathVariable Integer id,
-            @RequestParam("porcentaje") BigDecimal porcentaje,
-            @AuthenticationPrincipal ErpUserDetails userDetails) {
-
-        // Solo el admin de esa empresa puede cambiar su IGV
-        if (!userDetails.getEmpresaId().equals(id)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-
-        return ResponseEntity.ok(empresaService.actualizarIgv(id, porcentaje));
-    }
 }

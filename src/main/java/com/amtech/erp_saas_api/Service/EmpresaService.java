@@ -72,8 +72,7 @@ public class   EmpresaService {
                 empresa.getPlanSuscripcion(),
                 empresa.getEstado(),
                 empresa.getFechaRegistro(),
-                empresa.getLogoUrl(),
-                empresa.getIgvPorcentaje()
+                empresa.getLogoUrl()
         );
     }
     @Transactional
@@ -91,19 +90,6 @@ public class   EmpresaService {
         empresa.setLogoNombreArchivo(archivo.getOriginalFilename());
         empresa.setLogoFechaActualizacion(LocalDateTime.now());
 
-        return mapearAResponse(empresaRepository.save(empresa));
-    }
-    @Transactional
-    public EmpresaResponseDTO actualizarIgv(Integer empresaId, BigDecimal porcentaje) {
-        Empresa empresa = empresaRepository.findById(empresaId)
-                .orElseThrow(() -> new RuntimeException("Empresa no encontrada"));
-
-        // Validación básica: IGV entre 0 y 100
-        if (porcentaje.compareTo(BigDecimal.ZERO) < 0 || porcentaje.compareTo(new BigDecimal("100")) > 0) {
-            throw new IllegalArgumentException("El porcentaje de IGV debe estar entre 0 y 100");
-        }
-
-        empresa.setIgvPorcentaje(porcentaje);
         return mapearAResponse(empresaRepository.save(empresa));
     }
 }

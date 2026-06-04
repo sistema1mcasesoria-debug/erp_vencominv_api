@@ -75,7 +75,5 @@ public class Empresa {
     @Column(name = "logo_fecha_actualizacion")
     private LocalDateTime logoFechaActualizacion;
 
-    @Column(name = "igv_porcentaje", nullable = false)
-    private BigDecimal igvPorcentaje;
 }
 
